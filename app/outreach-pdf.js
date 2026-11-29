@@ -28,6 +28,7 @@ export function buildOutreachPdfDocument({program, places = [], participants = [
   };
   const appointmentMarkup = appointment => {
     const schedule = escapeHtml(scheduleLabel(appointment));
+    if (appointment.inactive && appointment.inactiveType !== 'other-plans') return '';
     if (appointment.inactive) {
       return `<article class="appointment-card inactive"><strong class="appointment-time">${schedule}</strong><span class="inactive-reason">${escapeHtml(appointment.inactiveReason || 'Sin actividad')}</span></article>`;
     }

@@ -82,7 +82,7 @@ html[data-theme="dark"] .captain-no-results{color:#aebfcb}
 .outreach-calendar-day:nth-child(7n){border-right:0}
 .outreach-calendar-day header{display:flex;justify-content:flex-end;margin-bottom:5px;color:#38596d;font-size:.8rem;font-weight:750}
 .outreach-calendar-day.outside-month{background:#f7fafb;color:#8b9ba5}
-.outreach-calendar-day.outside-month>*:not(header){display:none}
+
 .outreach-calendar-week .outreach-calendar-grid{grid-auto-rows:minmax(420px,1fr)}
 .outreach-calendar-event{display:grid;width:100%;gap:2px;margin:0 0 5px;padding:6px 7px;border:1px solid #c7dce8;border-left:3px solid #4b9ac3;border-radius:6px;background:#f3f9fc;color:#234b64;text-align:left;cursor:pointer}
 .outreach-calendar-event:hover,.outreach-calendar-event:focus-visible{border-color:#3789b8;box-shadow:0 0 0 2px #4ca6df38;outline:0}
