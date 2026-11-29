@@ -49,3 +49,9 @@ Al abrir la aplicación sin datos activos se muestra una pantalla para importar 
 ## Pruebas
 
 Desde la raíz del repositorio, ejecuta `node --test app/dashboard.test.mjs app/dashboard-layout.test.mjs` para comprobar los cálculos de Inicio y la normalización/migración de preferencias de distribución.
+
+## Semanas compartidas entre meses
+
+Los programas nuevos incluyen los horarios hasta el domingo de la última semana. En programas existentes, `Completar última semana` agrega los espacios faltantes. Al crear el mes siguiente, la aplicación permite copiar u omitir las asignaciones que ya aparecen en programas anteriores; las copias se pueden editar por separado.
+
+En Salidas de predicación, las citas `Sin actividad` permanecen en el calendario y se omiten de PDF y PNG. Para mostrar una leyenda se puede usar `Otros planes`.

@@ -14,7 +14,7 @@ npm install
 npm start
 ```
 
-`app/server.mjs` inicia un servidor HTTP estático en el puerto `5173`. Sirve `index.html`, JavaScript y CSS desde la carpeta `app`. No hay bundler ni paso de compilación. `npm install` instala GridStack en `app/node_modules/`; `index.html` carga su CSS y su script local antes de `main.js`. Tras la instalación inicial, la aplicación funciona sin conexión.
+`app/server.mjs` inicia un servidor HTTP estático en el puerto `5173`. Sirve `index.html`, JavaScript y CSS desde la carpeta `app`. No hay bundler ni paso de compilación. GridStack se distribuye en `app/vendor/gridstack/`; `index.html` carga sus recursos locales antes de `main.js`. La aplicación funciona sin conexión y `npm install` solo es necesario para desarrollo o actualización de dependencias.
 
 ## 3. Mapa del repositorio
 
@@ -115,7 +115,7 @@ Un capitán con conflicto de disponibilidad puede asignarse únicamente mediante
 
 `outreach.js` administra lugares, reglas de horario, programas mensuales, generación de citas, edición de asignaciones y conflictos en ambas direcciones. `main.js` integra las reglas de disponibilidad de capitanes y la presentación del modal de edición con la ficha de participantes. `outreach-pdf.js` genera la versión imprimible PDF y la imagen PNG del programa de salidas a partir de la misma hoja mensual. El pie reúne los lugares presentes en las citas exportadas, sin duplicados y ordenados por nombre; muestra la dirección registrada o `Dirección no registrada` cuando falta el dato. La sección usa una franja blanca con texto gris y un único pin rojo junto al título `DIRECCIONES`; las tarjetas conservan solo el nombre del lugar. El calendario usa el ancho de cada tarjeta para aumentar ligeramente la tipografía; `fitOutreachLabels` ajusta los nombres que exceden una línea antes de generar el PDF o clonar la hoja para PNG. Los meses de seis filas reducen el espaciado vertical para evitar que dos tarjetas se corten dentro de un día.
 
-El botón `Exportar` del programa de salidas ofrece PDF y PNG. El PDF conserva la vista de impresión; el PNG captura únicamente la hoja mensual, con resolución ampliada para compartirla como imagen. Ambos formatos filtran las citas pendientes o con advertencias no confirmadas y muestran las marcadas explícitamente como excepción o sin actividad según las reglas del módulo. Este flujo no modifica `pdf-export.js`, que pertenece a Predicación pública.
+El botón `Exportar` del programa de salidas ofrece PDF y PNG. El PDF conserva la vista de impresión; el PNG captura únicamente la hoja mensual, con resolución ampliada para compartirla como imagen. Ambos formatos filtran las citas pendientes o con advertencias no confirmadas y muestran las marcadas explícitamente como excepción u `Otros planes`; omiten las marcadas `Sin actividad`. Este flujo no modifica `pdf-export.js`, que pertenece a Predicación pública.
 
 En Predicación pública, `publicPdfFormatDialog` permite elegir entre el PDF original (Formato 1), el PDF compacto (Formato 2) y una imagen PNG por semana. `pdf-export.js` conserva el primer formato y compone el segundo con bandas semanales, encabezados de día, filas alternas, una cuadrícula de nombres de dos columnas y un pin de ubicación dibujado por CSS. El color de cada etiqueta de horario proviene de `turn.color`, configurable desde Turnos, con valores de respaldo para datos antiguos. Las semanas del PDF compacto no se dividen entre páginas: cada semana posterior a la primera inicia en una página nueva. La exportación PNG reutiliza esa maqueta, usa Arial/Helvetica para evitar sustituciones serif, incorpora el encabezado principal solo en la primera imagen y añade en todas un pie con congregación y `Página N de X`.
 
@@ -224,3 +224,9 @@ Para acciones nuevas:
 4. Registrar cambios persistentes mediante `save`.
 5. Ejecutar `node --check app/main.js`, `node --check app/outreach.js` y `node --check app/outreach-pdf.js` después de modificar esos archivos.
 6. Probar ambas vistas (`Calendario` y `Agenda`), el calendario de salidas, la tabla y ficha de participantes, los filtros de actividad, la disponibilidad de capitanes y ambos temas antes de entregar cambios.
+
+## 12. Última semana de los programas
+
+Los programas nuevos de ambos módulos generan horarios hasta el domingo de la última semana. Los programas anteriores pueden ampliarse con `Completar última semana`, que añade espacios vacíos sin reemplazar los existentes. Al crear el programa siguiente, si hay asignaciones del mes nuevo en programas anteriores, se ofrece copiarlas u omitirlas; las copias son independientes y guardan referencias a su origen. Las omisiones se guardan para que la actualización de configuración no las regenere. En salidas, la creación abre el programa recién creado.
+
+En Salidas de predicación, PDF y PNG omiten las citas `Sin actividad`; las citas `Otros planes` conservan su leyenda. Las citas siguen visibles y editables en el calendario.
