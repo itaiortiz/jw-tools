@@ -484,7 +484,7 @@ function dashboardPublicActivity(program,assignment){
   const people=(assignment.participantIds||[]).map(id=>db.participants.find(item=>item.id===id)?.name).filter(Boolean);
   const status=groups.warning.includes(assignment)?'warning':groups.pending.includes(assignment)?'pending':'complete';
   const reasons=status==='warning'?[unavailableReasonForAssignment(assignment),...warningReasonsForAssignment(program,assignment)].filter(Boolean):status==='pending'?[`Faltan participantes (mínimo ${minimumForResource(resource)}).`]:[];
-  return {module:'public',programId:program.id,assignmentId:assignment.id,date:assignment.date,time:turn?.start||'--:--',title:resource?.name||'Punto no disponible',detail:people.length?people.join(', '):'Sin participantes',status,reasons};
+  return {module:'public',turnColor:turnColorFor(turn),programId:program.id,assignmentId:assignment.id,date:assignment.date,time:turn?.start||'--:--',title:resource?.name||'Punto no disponible',detail:people.length?people.join(', '):'Sin participantes',status,reasons};
 }
 function dashboardOutreachActivity(program,assignment){
   const result=outreachAssignmentStatus(program,assignment);
@@ -545,7 +545,10 @@ function dashboardActivityMarkup(item,attention=false){
   const label={complete:'Completa',pending:'Pendiente',warning:'Advertencia',exception:'Excepción'}[item.status]||'Programada';
   const moduleLabel=item.module==='public'?'Predicación pública':'Salida de predicación';
   const description=attention?(item.reasons[0]||label):item.detail;
-  return `<li class="dashboard-activity is-${item.status}"><span class="dashboard-activity-time">${esc(attention?dashboardDayLabel(item.date):item.time)}</span><div class="dashboard-activity-copy"><strong>${esc(moduleLabel)} · ${esc(item.title)}</strong><small>${esc(attention?`${item.time} · ${description}`:description)}</small></div><span class="dashboard-status is-${item.status}">${label}</span><button type="button" class="dashboard-action" data-dashboard-open data-module="${item.module}" data-program-id="${esc(item.programId)}" data-assignment-id="${esc(item.assignmentId)}" aria-label="${esc(`Revisar ${moduleLabel}, ${dashboardDayLabel(item.date)}, ${item.time}`)}">Revisar</button></li>`;
+  const color=/^#[0-9a-f]{6}$/i.test(item.turnColor||'')?item.turnColor:'#345f87';
+  const channels=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+  const ink=0.2126*channels[0]+0.7152*channels[1]+0.0722*channels[2]>0.179?'#000000':'#ffffff';
+  return `<li class="dashboard-activity ${attention?'':'dashboard-agenda-activity'} is-${item.status}"><span class="dashboard-activity-time">${esc(attention?dashboardDayLabel(item.date):item.time)}</span><div class="dashboard-activity-copy"><strong>${esc(moduleLabel)} · ${esc(item.title)}</strong><small>${esc(attention?`${item.time} · ${description}`:description)}</small></div>${attention?`<span class="dashboard-status is-${item.status}">${label}</span><button type="button" class="dashboard-action" data-dashboard-open data-module="${item.module}" data-program-id="${esc(item.programId)}" data-assignment-id="${esc(item.assignmentId)}" aria-label="${esc(`Revisar ${moduleLabel}, ${dashboardDayLabel(item.date)}, ${item.time}`)}">Revisar</button>`:`<span class="dashboard-status dashboard-module-label" ${item.module==='public'?`style="background:${color};color:${ink}"`:''}>${item.module==='public'?'Módulo':'Casa en casa'}</span>`}</li>`;
 }
 function dashboardProgramMarkup(program){
   const name=program.module==='public'?'Predicación pública':'Salidas de predicación';

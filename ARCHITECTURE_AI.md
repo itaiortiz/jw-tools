@@ -234,3 +234,5 @@ En Salidas de predicación, PDF y PNG omiten las citas `Sin actividad`; las cita
 ## 13. Revisión de Salidas de predicación
 
 Marcar un programa de salidas como revisado permite aceptar pendientes, advertencias y diferencias de configuración mediante confirmación. Se guarda una firma del programa, la configuración y las incidencias; si cambia, el estado deja de ser revisado. La lista de programas oculta el indicador de pendientes mientras la revisión siga vigente. El panel Programas en curso de Inicio oculta pendientes y advertencias cuando la revisión está vigente. Los contadores del calendario mantienen el detalle de las incidencias. La revisión no altera los datos ni las reglas de exportación.
+
+La Agenda de Inicio identifica las actividades públicas con la etiqueta `Módulo`, usando el color configurado en su turno, y las salidas con `Casa en casa`. Las acciones de revisión permanecen disponibles en Atención requerida.

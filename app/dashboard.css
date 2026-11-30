@@ -52,3 +52,6 @@ html[data-theme="dark"] .dashboard{--dash-line:#30485a;--dash-soft:#172c3a;--das
 .dashboard-tile-programs .dashboard-program-issues{grid-column:1/-1;grid-row:4}
 @container (min-width:900px){.dashboard-tile-programs .dashboard-program-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.dashboard-edit-controls .dashboard-drag-handle span{display:none}.dashboard-layout.grid-stack.is-editing .ui-resizable-e,.dashboard-layout.grid-stack.is-editing .ui-resizable-w{display:none!important}}
+
+.dashboard-agenda-activity{grid-template-columns:69px minmax(0,1fr) auto}.dashboard-agenda-activity .dashboard-module-label{grid-column:3;grid-row:1;justify-self:end}
+@media(max-width:700px){.dashboard-agenda-activity{grid-template-columns:55px minmax(0,1fr) auto}.dashboard-agenda-activity .dashboard-module-label{grid-column:3;grid-row:1}}

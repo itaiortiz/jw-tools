@@ -59,3 +59,5 @@ En Salidas de predicación, las citas `Sin actividad` permanecen en el calendari
 ## Revisión de salidas
 
 Un programa de salidas puede marcarse como revisado aun con incidencias, previa confirmación. La lista de programas deja de mostrar el indicador de pendientes para esa versión. Si cambian el programa, la configuración o las incidencias, la revisión deja de estar vigente. Los contadores y alertas de Inicio y del calendario mantienen su comportamiento actual; revisar no cambia las reglas de exportación.
+
+La Agenda de Inicio identifica las actividades públicas con la etiqueta `Módulo`, usando el color configurado en su turno, y las salidas con `Casa en casa`. Las acciones de revisión permanecen disponibles en Atención requerida.
