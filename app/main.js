@@ -961,7 +961,7 @@ function renderOutreachCalendarV2(programId){
 }
 function decorateOutreachProgramList(){
   document.querySelectorAll('#app table th').forEach(cell=>{if(cell.textContent.trim()==='Citas')cell.textContent='Salidas';});
-  document.querySelectorAll('#app [data-outreach-action="openProgram"]').forEach(button=>{const program=db.outreach.programs.find(item=>item.id===button.dataset.id);if(!program)return;const row=button.closest('tr'),status=row?.cells[1];if(status)status.textContent=outreachCalendarState(program)==='reviewed'?'Revisado':'En edición';if(button.closest('td')!==row?.cells[0])return;const summary=outreachProgramSummary(program);if(!summary.attention.length||button.parentElement.querySelector('.outreach-pending-indicator'))return;const missingCaptain=summary.attention.filter(item=>!item.assignment.captainId).length,missingPlace=summary.attention.filter(item=>!item.assignment.placeId).length,unavailable=summary.attention.filter(item=>item.status.kind==='unavailable').length,details=[];if(missingCaptain)details.push(`${missingCaptain} sin capitán`);if(missingPlace)details.push(`${missingPlace} sin lugar de encuentro`);if(unavailable)details.push(`${unavailable} no disponibles`);const badge=document.createElement('span');badge.className='outreach-pending-indicator';badge.textContent='⚠ Pendientes';badge.title=details.join(' · ');button.insertAdjacentElement('afterend',badge);});
+  document.querySelectorAll('#app [data-outreach-action="openProgram"]').forEach(button=>{const program=db.outreach.programs.find(item=>item.id===button.dataset.id);if(!program)return;const row=button.closest('tr'),status=row?.cells[1];if(status)status.textContent=outreachCalendarState(program)==='reviewed'?'Revisado':'En edición';if(button.closest('td')!==row?.cells[0])return;const summary=outreachProgramSummary(program);if(outreachCalendarState(program)==='reviewed'||!summary.attention.length||button.parentElement.querySelector('.outreach-pending-indicator'))return;const missingCaptain=summary.attention.filter(item=>!item.assignment.captainId).length,missingPlace=summary.attention.filter(item=>!item.assignment.placeId).length,unavailable=summary.attention.filter(item=>item.status.kind==='unavailable').length,details=[];if(missingCaptain)details.push(`${missingCaptain} sin capitán`);if(missingPlace)details.push(`${missingPlace} sin lugar de encuentro`);if(unavailable)details.push(`${unavailable} no disponibles`);const badge=document.createElement('span');badge.className='outreach-pending-indicator';badge.textContent='⚠ Pendientes';badge.title=details.join(' · ');button.insertAdjacentElement('afterend',badge);});
 }
 
 const originalEditOutreachCalendarAppointmentV2=editOutreachCalendarAppointmentV2;
@@ -1906,17 +1906,14 @@ outreachModule.render=function(nextView){
   if(nextView==='outreachPrograms')decorateOutreachProgramList();
 };
 
+function outreachReviewSignature(program){
+  return JSON.stringify({assignments:(program.assignments||[]).map(item=>[item.id,item.date,item.time,item.scheduleId||'',item.placeId||'',item.captainId||'',item.inactive===true,item.inactiveType||'',item.inactiveReason||'',item.exception===true,item.exceptionNote||'',item.notes||'']).sort(),settings:outreachCalendarSettingsSignature(),changes:outreachChanges(program),issues:outreachProgramSummary(program).items.map(item=>[item.assignment.id,item.status.kind,...item.status.reasons]).sort()});
+}
 function outreachCalendarState(program){
-  const assignments=(program.assignments||[]).map(item=>({
-    ...item,
-    inactive:item.inactive===true,
-    inactiveReason:item.inactiveReason||''
-  }));
-  const signature=JSON.stringify(assignments.map(item=>[
-    item.id,item.date,item.time,item.placeId||'',item.captainId||'',item.inactive,item.inactiveReason
-  ]).sort());
-  const hasAttention=outreachProgramSummary(program).attention.length>0;
-  return program.reviewedSignature===signature&&outreachChanges(program)===0&&!hasAttention?'reviewed':'editing';
+  if(!program.reviewedAt)return 'editing';
+  if(program.acceptedReviewSignature)return program.acceptedReviewSignature===outreachReviewSignature(program)?'reviewed':'changed';
+  const signature=JSON.stringify((program.assignments||[]).map(item=>[item.id,item.date,item.time,item.placeId||'',item.captainId||'',item.inactive===true,item.inactiveReason||'']).sort());
+  return program.reviewedSignature===signature&&outreachChanges(program)===0&&!outreachProgramSummary(program).attention.length?'reviewed':'changed';
 }
 
 function outreachCalendarSettingsSignature(){
@@ -2033,11 +2030,10 @@ document.addEventListener('click',event=>{
   if(button.dataset.calendarAction==='update')return modal(`<div class="toolbar"><h2>Actualizar programa</h2><button type="button" class="icon-button" data-close aria-label="Cerrar">×</button></div><p class="muted">Aplica los cambios de horarios al calendario.</p><div class="regeneration-options"><label><input type="radio" name="mode" value="keep" checked> <strong>Actualizar y conservar cambios</strong><small>Conserva las salidas editadas manualmente.</small></label><label><input type="radio" name="mode" value="all"> <strong>Actualizar todo</strong><small>Reemplaza todas las salidas con horarios vacíos.</small></label></div><div class="modal-actions"><button type="button" data-close>Cancelar</button><button class="primary">Actualizar programa</button></div>`,(form,dialog)=>{regenerateOutreachProgram(program,form.get('mode')==='keep');save('Actualización de programa de salidas',formatMonth(program.month));dialog.close();outreachCalendarScope='all';render();});
   if(button.dataset.calendarAction==='edit')return editOutreachCalendarAppointmentV2(program,program.assignments.find(item=>item.id===button.dataset.id));
   if(button.dataset.calendarAction==='review'){
-    const assignments=program.assignments||[];
-    program.reviewedAt=now();
-    program.reviewedSignature=JSON.stringify(assignments.map(item=>[item.id,item.date,item.time,item.placeId||'',item.captainId||'',item.inactive===true,item.inactiveReason||'']).sort());
-    save('Programa de salidas revisado',formatMonth(program.month));
-    render();
+    const summary=outreachProgramSummary(program), changes=outreachChanges(program);
+    const finish=()=>{program.reviewedAt=now();program.acceptedReviewSignature=outreachReviewSignature(program);save('Programa de salidas revisado',`${formatMonth(program.month)} · ${summary.pending.length} pendientes, ${summary.warning.length} advertencias, ${changes} cambios de configuración`);queueMicrotask(()=>render());};
+    if(summary.attention.length||changes)return confirmDialog({title:'¿Marcar como revisado?',message:`Este programa tiene ${summary.pending.length} pendientes, ${summary.warning.length} advertencias y ${changes} cambios de configuración. Al confirmar aceptas el programa tal como está.`,confirmLabel:'Marcar como revisado',onConfirm:finish});
+    finish();
   }
 },true);
 

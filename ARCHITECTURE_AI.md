@@ -230,3 +230,7 @@ Para acciones nuevas:
 Los programas nuevos de ambos módulos generan horarios hasta el domingo de la última semana. Los programas anteriores pueden ampliarse con `Completar última semana`, que añade espacios vacíos sin reemplazar los existentes. Al crear el programa siguiente, si hay asignaciones del mes nuevo en programas anteriores, se ofrece copiarlas u omitirlas; las copias son independientes y guardan referencias a su origen. Las omisiones se guardan para que la actualización de configuración no las regenere. En salidas, la creación abre el programa recién creado.
 
 En Salidas de predicación, PDF y PNG omiten las citas `Sin actividad`; las citas `Otros planes` conservan su leyenda. Las citas siguen visibles y editables en el calendario.
+
+## 13. Revisión de Salidas de predicación
+
+Marcar un programa de salidas como revisado permite aceptar pendientes, advertencias y diferencias de configuración mediante confirmación. Se guarda una firma del programa, la configuración y las incidencias; si cambia, el estado deja de ser revisado. La lista de programas oculta el indicador de pendientes mientras la revisión siga vigente. Los contadores y alertas de Inicio y del calendario mantienen su comportamiento actual. La revisión no altera los datos ni las reglas de exportación.
